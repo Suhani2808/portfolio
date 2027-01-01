@@ -5,7 +5,13 @@ const CSS = `.rb{display:grid;gap:14px}.rb form{display:flex;gap:8px}.rb form in
 let embedder = null;
 /** Loads a small language model for meaning search. It runs in this browser, so questions stay on the device. */
 export async function loadEmbedder() {
-  return embedder ??= (async () => { const { pipeline } = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2'); const p = await pipeline('feature-extraction', 'Xenova/all-MiniLM-L6-v2', { dtype: 'q8' }); return async texts => { const out = []; for (let i = 0; i < texts.length; i += 6) { out.push(...(await p(texts.slice(i, i + 6), { pooling: 'mean', normalize: true })).tolist()); await new Promise(r => setTimeout(r)); } return out; }; })().catch(e => { embedder = null; throw e; });
+  return embedder ??= new Promise((ok, no) => {
+    const code = `import { pipeline } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2';
+let p; try { p = await pipeline('feature-extraction', 'Xenova/all-MiniLM-L6-v2', { dtype: 'q8' }); postMessage({ ready: 1 }); } catch (e) { postMessage({ failed: String(e) }); }
+onmessage = async ({ data }) => { const out = []; for (let i = 0; i < data.texts.length; i += 8) out.push(...(await p(data.texts.slice(i, i + 8), { pooling: 'mean', normalize: true })).tolist()); postMessage({ id: data.id, out }); };`;
+    const w = new Worker(URL.createObjectURL(new Blob([code], { type: 'text/javascript' })), { type: 'module' }), wait = new Map(); let n = 0;
+    w.onerror = () => no(Error('The model did not start')); w.onmessage = ({ data }) => { if (data.failed) no(Error(data.failed)); else if (data.ready) ok(texts => new Promise(r => { wait.set(++n, r); w.postMessage({ id: n, texts }); })); else { wait.get(data.id)(data.out); wait.delete(data.id); } };
+  }).catch(e => { embedder = null; throw e; });
 }
 /** opt: docs() → passages, families, tests() → proof questions, chips() → suggestions, who, model, unsure. */
 export function mount(el, opt) {
