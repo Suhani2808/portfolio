@@ -57,6 +57,8 @@ header h1{font-size:clamp(32px,5vw,52px);line-height:1.05;letter-spacing:-.03em;
 <section><div class="w"><h2>Where the next budget should go</h2><p class="mute" style="margin:8px 0 16px;max-width:68ch">More goes to creators with better returns and enough orders to trust. No one gets over 40%, and 10% is kept to test creators with too few orders.</p>
 <div class="row"><label style="width:180px">Next budget (₹)<input id="budget" type="number" min="0" step="1000"></label><label style="width:180px">Target return (x)<input id="target" type="number" min="0.5" step="0.5"></label><label style="width:180px">Profit margin (%)<input id="margin" type="number" min="5" max="95"></label></div><div id="split"></div></div></section>
 
+<style>.rb .ghost{background:none}</style><section><div class="w"><h2>Ask about this campaign</h2><p class="mute" style="margin:8px 0 18px;max-width:68ch">It answers from the results above, shows its source, and says so when it doesn't know.</p><div id="bot"></div></div></section>
+
 <style>#report{white-space:pre-wrap;max-width:70ch;margin-top:18px}</style>
 <section><div class="w"><h2>Write the client report</h2><p class="mute" style="margin:8px 0 16px;max-width:68ch">Every number comes from the results above. Check the report before you send it.</p>
 <div class="row"><button class="go" id="ask">Write the report</button><button id="copyR" hidden>Copy</button></div><div id="report" role="status"></div></div></section>
@@ -214,4 +216,10 @@ draw();
 window.claude?.hot?.snapshot?.(()=>S);window.claude?.hot?.ready?.(d=>{if(ok(d)){S={...fresh(),...d};draw()}});
 (async()=>{claude=await window.claude?.use?.('sample').catch(()=>null)??null;$('mode').firstChild.textContent=claude?'Runs on a language model with four tools. It can take a minute or two.':'Public demo: the plan comes from fixed rules, not a language model.';})();
 }
+
+window.ROSTER={data:()=>{const R=calc();return{R,split:split(R),rs,margin:S.margin}},sample:()=>{const o=S;S=fresh();const R=calc(),v={R,split:split(R),rs,margin:S.margin};S=o;return v},model:()=>claude&&(async p=>(await claude(p)).text)};
+</script>
+<script type="module">
+import * as A from './ask.js';import {mount} from '../bot/bot.js';const T=window.ROSTER;
+mount(document.getElementById('bot'),{btn:'go',docs:()=>T.data().R.L.length?A.docs(T.data()):A.GUIDE,sample:()=>A.docs(T.sample()),families:A.FAMILIES,tests:()=>A.HELD,chips:()=>['Did the campaign make money?','Who should we stop?','Where should the next budget go?'],placeholder:'Ask about creators, sales or budget',who:'a brand that pays influencers',model:T.model,unsure:'This campaign has no answer to that, so I won’t guess.'});
 </script></body></html>

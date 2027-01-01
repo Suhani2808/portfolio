@@ -1,0 +1,4 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Lab</title><pre id="o">loading</pre><script type="module">
+import * as R from '../rag.js';import {loadEmbedder} from '../bot.js';const o=document.getElementById('o');
+try{const S=await (await fetch('sets.json')).json(),E=await loadEmbedder();let out='';for(const k in S){const ix=await R.addMeaning(R.index(S[k].docs,S[k].fam),E);for(const [q,want] of S[k].tests){const [v]=await E([q]);const H=ix.D.map(d=>{const l=R.search(ix,q,99).find(h=>h.id==d.id);return [d.id,Math.max(...d.vec.map(x=>R.dot(v,x))),l?.cover??0,l?.score??0]}).sort((a,b)=>b[1]-a[1]).slice(0,4);out+=[k,q,JSON.stringify(want),H.map(h=>h[0]+':'+h[1].toFixed(2)+':'+h[2].toFixed(2)+':'+h[3].toFixed(1)).join(' ')].join(' | ')+'\n'}}o.textContent='DONE\n'+out}catch(e){o.textContent='FAILED '+e}
+</script>

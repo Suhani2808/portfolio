@@ -1,0 +1,36 @@
+// Turns one client's room into a finished one-page shop, as a single file with no outside code.
+import { rs } from './core.js';
+const e = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const hex = (c, d) => /^#[0-9a-f]{6}$/i.test(c || '') ? c : d;
+/** Black or white, whichever reads better on this colour. */
+export const on = c => { const [r, g, b] = [1, 3, 5].map(i => { const v = parseInt(c.slice(i, i + 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }), L = 0.2126 * r + 0.7152 * g + 0.0722 * b; return (L + 0.05) / 0.05 > 1.05 / (L + 0.05) ? '#111111' : '#ffffff'; };
+export const colors = r => ({ bg: hex(r.colors?.bg, '#e8112d'), ink: hex(r.colors?.ink, '#111111'), pop: hex(r.colors?.pop, '#ffcf33'), pale: hex(r.colors?.pale, '#f4f1ec') });
+/** Simple drawn products, so every site has a picture before there are photos. 200 × 240. */
+export const ART = {
+  kurta: c => `<path d="M72 30l28 12 28-12 42 26-12 44-20-8v118H62V92l-20 8-12-44z" fill="${c.pop}"/><path d="M84 35q16 22 32 0l-16 62z" fill="${c.pale}"/><g fill="${c.pale}">${[[76, 120], [124, 120], [100, 142], [76, 164], [124, 164], [100, 186]].map(([x, y]) => `<path d="M${x} ${y - 9}q9 9 0 18q-9-9 0-18M${x - 9} ${y}q9-9 18 0q-9 9-18 0"/>`).join('')}</g><path d="M62 198h76v6H62z" fill="${c.ink}"/>`,
+  bottle: c => `<rect x="80" y="22" width="40" height="34" rx="4" fill="${c.ink}"/><rect x="88" y="56" width="24" height="14" fill="${c.pale}"/><rect x="44" y="70" width="112" height="146" rx="18" fill="${c.pale}"/><path d="M52 128q24-12 48 0t48 0v64a16 16 0 0 1-16 16H68a16 16 0 0 1-16-16z" fill="${c.pop}"/><rect x="70" y="112" width="60" height="52" fill="${c.ink}"/><path d="M100 120q16 20 0 34q-16-14 0-34" fill="${c.pale}"/>`,
+  can: c => `<path d="M62 30h76l10 18v148l-10 18H62l-10-18V48z" fill="${c.pale}"/><path d="M52 92h96v72H52z" fill="${c.pop}"/><circle cx="100" cy="128" r="25" fill="${c.ink}"/><path d="M100 103q6-16 20-14q-4 14-20 14" fill="${c.ink}"/><circle cx="91" cy="119" r="6" fill="${c.pale}"/><rect x="62" y="24" width="76" height="8" rx="4" fill="${c.ink}"/>`,
+  box: c => `<path d="M30 84l70-34 70 34v92l-70 36-70-36z" fill="${c.pop}"/><path d="M30 84l70 34 70-34-70-34z" fill="${c.pale}"/><path d="M100 118v94l70-36V84z" fill="${c.ink}" opacity=".25"/><path d="M62 68l70 34v26l-14-6-4 12V110L46 76z" fill="${c.ink}"/>`,
+};
+export const art = (r, c = colors(r)) => (ART[r.art] || ART.box)(c);
+/** An order button that really works: WhatsApp when there is a number, email otherwise. */
+export const order = r => { const n = String(r.whatsapp || '').replace(/\D/g, ''), t = encodeURIComponent(`Hi ${r.name}, I’d like to order ${r.product}.`); return n.length >= 10 ? `https://wa.me/${n.length === 10 ? '91' + n : n}?text=${t}` : ''; };
+export function website(r) {
+  const c = colors(r), o = onSet(c), link = order(r), cta = l => link ? `<a class="b" href="${link}">${l}</a>` : `<a class="b" href="#buy">${l}</a>`, P = r.product[0].toUpperCase() + r.product.slice(1);
+  return `<!DOCTYPE html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${e(r.name)}: ${e(r.idea)}</title><meta name="description" content="${e(P)} from ${e(r.name)}. ${e(r.offer)}"><style>*{box-sizing:border-box}body{margin:0;font:18px/1.5 "Avenir Next",Avenir,"Trebuchet MS",system-ui,sans-serif;color:${c.ink};background:${c.pale}}h1,h2,p{margin:0;text-wrap:balance}h1{font-size:clamp(44px,9vw,104px);line-height:.95;letter-spacing:-.03em;font-weight:800}h2{font-size:clamp(30px,5vw,56px);line-height:1.02;letter-spacing:-.02em;font-weight:800}section,header,footer{padding:clamp(28px,6vw,80px) max(20px,calc(50vw - 560px))}nav{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:20px;margin-bottom:clamp(20px,4vw,48px)}.b{display:inline-block;background:${c.ink};color:${o.ink};text-decoration:none;font-weight:700;padding:15px 26px;border-radius:99px;margin-top:22px}.b:focus-visible{outline:3px solid ${c.pop};outline-offset:3px}header{background:${c.bg};color:${o.bg}}.g{display:grid;grid-template-columns:1.25fr 1fr;gap:clamp(20px,5vw,64px);align-items:center}svg{display:block;width:100%;height:auto;max-height:520px}.gap{background:${c.ink};color:${o.ink}}.gap p{font-size:clamp(28px,5.2vw,60px);line-height:1.08;font-weight:700;max-width:20ch}.after{background:${c.pop};color:${o.pop}}ul{list-style:none;padding:0;margin:26px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 32px}li{border-top:3px solid currentColor;padding:14px 0;font-weight:600;font-size:20px}.price{font-size:clamp(40px,7vw,80px);font-weight:800;line-height:1}footer{font-size:15px}@media(max-width:700px){.g{grid-template-columns:1fr}header svg{max-height:330px}}</style></head><body>
+<header><nav><span>${e(r.name)}</span><span style="font-size:16px">${rs(r.price)}</span></nav><div class="g"><div><h1>${e(r.idea)}</h1>${cta(`Get ${e(r.product)}`)}</div><svg viewBox="0 0 200 240" role="img" aria-label="${e(P)}">${art(r, c)}</svg></div></header>
+<section class="gap"><p>“${e(r.gap)}”</p></section>
+<section class="after"><h2>${e(r.after)}</h2></section>
+<section><h2>${e(P)}</h2><ul>${r.facts.map(f => `<li>${e(f)}</li>`).join('')}</ul></section>
+<section id="buy" style="background:${c.bg};color:${o.bg}"><p class="price">${rs(r.price)}</p><p style="font-size:22px;margin-top:12px">${e(r.offer)}</p>${link ? `<a class="b" href="${link}">Order on WhatsApp</a>` : r.handle ? `<a class="b" href="https://instagram.com/${encodeURIComponent(r.handle)}">Order on Instagram</a>` : ''}</section>
+<footer>${e(r.name)}${r.handle ? `, @${e(r.handle)}` : ''}</footer></body></html>`;
+}
+const onSet = c => ({ bg: on(c.bg), ink: on(c.ink), pop: on(c.pop) });
+
+const wrap = (t, n) => t.split(/\s+/).reduce((L, w) => { if ((L.at(-1) + ' ' + w).trim().length > n && L.at(-1)) L.push(w); else L[L.length - 1] = (L.at(-1) + ' ' + w).trim(); return L; }, ['']);
+/** One Instagram tile, 1080 × 1350, drawn from the calendar line. */
+export function tile(r, f, i = 0) {
+  const c = colors(r), K = { gap: [c.ink, c.pale], idea: [c.bg, on(c.bg)], after: [c.pop, on(c.pop)], proof: [c.pale, c.ink], offer: [c.bg, on(c.bg)] }[f.theme], pic = f.theme === 'proof' || f.theme === 'offer' || i % 5 === 2;
+  const n = f.line.length, fs = pic ? (n > 60 ? 62 : 78) : n > 90 ? 84 : n > 50 ? 104 : 132, L = wrap(f.line, Math.floor(920 / (fs * 0.54))), y = pic ? 1350 - 110 - (L.length - 1) * fs * 1.1 : 675 - (L.length - 1) * fs * 0.55 + fs * 0.35;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1350" width="1080" height="1350" role="img" aria-label="${e(f.line)}"><rect width="1080" height="1350" fill="${K[0]}"/>${pic ? `<g transform="translate(200 50) scale(3.4)">${art(r, f.theme === 'proof' ? { ...c, pale: c.bg } : f.theme === 'after' ? { ...c, pop: c.bg } : c)}</g>` : ''}<g fill="${K[1]}" font-family="Avenir Next,Trebuchet MS,Poppins,sans-serif" font-weight="800">${L.map((l, k) => `<text x="80" y="${y + k * fs * 1.1}" font-size="${fs}" letter-spacing="-2">${e(l)}</text>`).join('')}${f.format === 'Reel' ? `<path d="M960 70l50 32-50 32z"/>` : ''}</g></svg>`;
+}
