@@ -21,12 +21,13 @@ export const dot = (a, b) => { let t = 0; for (let i = 0; i < a.length; i++) t +
 export const pieces = d => [`${d.title}. ${d.text}`, ...split(d.text).map(s => `${d.title}: ${s}`)];
 /** embed(texts) returns one unit vector per text. */
 export async function addMeaning(ix, embed) { const P = ix.D.flatMap((d, i) => pieces(d).map(t => [i, t])), V = await embed(P.map(p => p[1])); for (const d of ix.D) d.vec = []; P.forEach(([i], k) => ix.D[i].vec.push(V[k])); ix.embed = embed; return ix; }
-export const MEANING = { yes: 0.5, both: 0.3 };
+/** Set on the practice questions only. `mix` lets a strong partial match on both count. */
+export const MEANING = { yes: 0.5, both: 0.15, mix: 0.62 };
 export async function askSmart(ix, q) {
   if (!ix.embed || !words(q).length) return ask(ix, q);
   const [v] = await ix.embed([q]), lex = new Map(search(ix, q, ix.D.length).map(h => [h.id, h])), max = Math.max(1e-9, ...[...lex.values()].map(h => h.score));
-  const H = ix.D.map(d => { const l = lex.get(d.id), sim = Math.max(...d.vec.map(x => dot(v, x))); return { id: d.id, title: d.title, text: d.text, sim, cover: l?.cover ?? 0, rank: sim + 0.25 * (l ? l.score / max : 0) * (l?.cover ?? 0) + (d.boost > 1 ? 0.03 : 0) }; }).sort((a, b) => b.rank - a.rank), top = H[0];
-  const found = top.sim >= MEANING.yes || top.sim >= MEANING.both && top.cover >= LIMIT;
+  const H = ix.D.map(d => { const l = lex.get(d.id), sim = Math.max(...d.vec.map(x => dot(v, x))); return { id: d.id, title: d.title, text: d.text, sim, cover: l?.cover ?? 0, rank: sim + 0.5 * (l ? l.score / max : 0) * (l?.cover ?? 0) + (d.boost > 1 ? 0.03 : 0) }; }).sort((a, b) => b.rank - a.rank), top = H[0];
+  const found = top.sim >= MEANING.yes || top.sim >= MEANING.both && top.cover >= LIMIT || top.sim + 0.5 * top.cover >= MEANING.mix;
   return found ? { found, hits: H.slice(0, 3).filter((h, i) => !i || h.rank > top.rank - 0.1), text: quote(ix, q, top), source: top } : { found, hits: H.slice(0, 3), text: '' };
 }
 
