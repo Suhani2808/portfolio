@@ -5,7 +5,7 @@ const CSS = `.rb{display:grid;gap:14px}.rb form{display:flex;gap:8px}.rb form in
 let embedder = null;
 /** Loads a small language model for meaning search. It runs in this browser, so questions stay on the device. */
 export async function loadEmbedder() {
-  return embedder ??= (async () => { const { pipeline } = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2'); const p = await pipeline('feature-extraction', 'Xenova/all-MiniLM-L6-v2', { dtype: 'q8' }); return async texts => { const out = []; for (let i = 0; i < texts.length; i += 16) out.push(...(await p(texts.slice(i, i + 16), { pooling: 'mean', normalize: true })).tolist()); return out; }; })().catch(e => { embedder = null; throw e; });
+  return embedder ??= (async () => { const { pipeline } = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2'); const p = await pipeline('feature-extraction', 'Xenova/all-MiniLM-L6-v2', { dtype: 'q8' }); return async texts => { const out = []; for (let i = 0; i < texts.length; i += 6) { out.push(...(await p(texts.slice(i, i + 6), { pooling: 'mean', normalize: true })).tolist()); await new Promise(r => setTimeout(r)); } return out; }; })().catch(e => { embedder = null; throw e; });
 }
 /** opt: docs() → passages, families, tests() → proof questions, chips() → suggestions, who, model, unsure. */
 export function mount(el, opt) {

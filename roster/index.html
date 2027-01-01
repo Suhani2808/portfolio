@@ -215,9 +215,8 @@ try{const s=JSON.parse(localStorage.getItem(K));if(ok(s))S={...fresh(),...s}}cat
 draw();
 window.claude?.hot?.snapshot?.(()=>S);window.claude?.hot?.ready?.(d=>{if(ok(d)){S={...fresh(),...d};draw()}});
 (async()=>{claude=await window.claude?.use?.('sample').catch(()=>null)??null;$('mode').firstChild.textContent=claude?'Runs on a language model with four tools. It can take a minute or two.':'Public demo: the plan comes from fixed rules, not a language model.';})();
-}
-
 window.ROSTER={data:()=>{const R=calc();return{R,split:split(R),rs,margin:S.margin}},sample:()=>{const o=S;S=fresh();const R=calc(),v={R,split:split(R),rs,margin:S.margin};S=o;return v},model:()=>claude&&(async p=>(await claude(p)).text)};
+}
 </script>
 <script type="module">
 import * as A from './ask.js';import {mount} from '../bot/bot.js';const T=window.ROSTER;
