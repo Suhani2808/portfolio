@@ -6,7 +6,7 @@ let embedder = null;
 /** Loads a small language model for meaning search. It runs in this browser, so questions stay on the device. */
 export async function loadEmbedder() {
   return embedder ??= new Promise((ok, no) => {
-    const code = `import { pipeline } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2';
+    const code = `import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2'; env.backends.onnx.wasm.numThreads = 1;
 let p; try { p = await pipeline('feature-extraction', 'Xenova/all-MiniLM-L6-v2', { dtype: 'q8' }); postMessage({ ready: 1 }); } catch (e) { postMessage({ failed: String(e) }); }
 onmessage = async ({ data }) => { const out = []; for (let i = 0; i < data.texts.length; i += 8) out.push(...(await p(data.texts.slice(i, i + 8), { pooling: 'mean', normalize: true })).tolist()); postMessage({ id: data.id, out }); };`;
     const w = new Worker(URL.createObjectURL(new Blob([code], { type: 'text/javascript' })), { type: 'module' }), wait = new Map(); let n = 0;
