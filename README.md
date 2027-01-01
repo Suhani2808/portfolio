@@ -29,7 +29,7 @@ They answer from the product's own data, name the source, and say "I don't know"
 | Roster | 10 of 12 | 5 of 6 | 1 |
 | SquaredUp OS, three rooms | 15 of 33 | 17 of 18 | 2 |
 
-So they rarely make a mistake and often miss. Meaning search is an optional 23 MB download, and [this page](https://suhani2808.github.io/portfolio/bot/lab/) scores both on the same questions.
+Across 150 questions, 7 answers came from the wrong source, and about half the real answers were missed. Meaning search is an optional 23 MB download, and [this page](https://suhani2808.github.io/portfolio/bot/lab/) scores both on the same questions.
 
 ## Run it
 No install and no build step.
