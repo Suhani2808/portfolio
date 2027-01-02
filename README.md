@@ -5,6 +5,7 @@ My portfolio website: https://suhani2808.github.io/portfolio/
 | Folder | What it is |
 |---|---|
 | [`os/`](https://suhani2808.github.io/portfolio/os/) | **SquaredUp OS.** One agent that runs an agency's month, with a separate room for every client |
+| [`sites/`](https://suhani2808.github.io/portfolio/sites/) | **Awning.** A store for any brand, from a short brief |
 | [`roster/`](https://suhani2808.github.io/portfolio/roster/) | **Roster.** Creator marketing that answers for its spend |
 | [`coach/`](https://suhani2808.github.io/portfolio/coach/) | **Reset coach.** One small next step when a habit slips |
 | [`bot/`](https://suhani2808.github.io/portfolio/bot/lab/) | The question-answering engine used in every product, and its public test |
@@ -29,9 +30,10 @@ They answer from the product's own data, name the source, and say "I don't know"
 | Reset coach | 6 of 17 | 5 of 5 | 0 |
 | Roster | 10 of 12 | 5 of 6 | 1 |
 | SquaredUp OS, three rooms | 15 of 33 | 17 of 18 | 2 |
-| All | 51 of 102 | 46 of 48 | 7 |
+| Awning | 4 of 12 | 6 of 6 | 1 |
+| All | 55 of 114 | 52 of 54 | 8 |
 | **With meaning search** | | | |
-| All | 67 of 102 | 43 of 48 | 15 |
+| All | 74 of 114 | 49 of 54 | 16 |
 
 Meaning search finds more and is wrong more often, so it is off until someone turns it on. The next step is to fix the missed wording and write a fresh set of questions. [Run the test yourself](https://suhani2808.github.io/portfolio/bot/lab/).
 
@@ -39,7 +41,7 @@ Meaning search finds more and is wrong more often, so it is off until someone tu
 No install and no build step.
 ```bash
 python3 -m http.server 8000                       # open http://localhost:8000
-node --test os/test/*.test.js bot/*.test.js       # tests
+node --test os/test/*.test.js sites/test/*.test.js bot/*.test.js       # tests
 ```
 
 Built by Suhani Malhotra.
